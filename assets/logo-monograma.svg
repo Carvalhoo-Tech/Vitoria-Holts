@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="#C26A3D" stroke-linecap="square">
+  <!-- Monograma VH: a perna direita do V passa por trás da haste esquerda do H; o travessão do H é um telhado -->
+  <path d="M16 24 L44 96" stroke-width="7"/>
+  <path d="M44 96 L56.5 67.9 M63.5 52.1 L76 24" stroke-width="2.6"/>
+  <path d="M60 24 V96 M98 24 V96" stroke-width="7"/>
+  <path d="M60 64 L79 47 L98 64" stroke-width="2.6" stroke-linejoin="miter"/>
+  <path d="M9 24 H24 M70 24 H82 M53 24 H67 M91 24 H105 M53 96 H67 M91 96 H105" stroke-width="2"/>
+  <path d="M8 108 H112" stroke="#B8945A" stroke-width="1.2"/>
+</svg>

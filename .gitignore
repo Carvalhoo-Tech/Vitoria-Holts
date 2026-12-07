@@ -1,0 +1,7 @@
+assets/ia-original/
+*.log
+node_modules/
+assets/fotos-original/
+assets/video-original/
+assets/ia/Gemini_Generated_Image_*
+assets/svg/grao.webp
