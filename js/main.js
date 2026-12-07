@@ -95,7 +95,7 @@ function preencherDados() {
   $("#insta-trilho").innerHTML = CONTEUDOS.map((c) => `
     <article class="story" style="background:linear-gradient(170deg, ${c.cor}, #070707 92%)">
       <span class="story-barra"></span>
-      <div class="story-topo"><svg><use href="#vh"/></svg>@${INSTAGRAM}</div>
+      <div class="story-topo"><img src="assets/logo-vh-topo.webp" alt="" width="144" height="138">@${INSTAGRAM}</div>
       <div><p class="story-tag">${c.tag}</p><p class="story-frase">${c.frase}</p></div>
       <span class="story-pe">Vitoria Holtz Sulino · Direito Imobiliário</span>
     </article>`).join("");
@@ -144,13 +144,42 @@ function alvoDaSecao(sec) {
   const desce = Math.min(fFim + 16 - innerHeight - topo, fTopo - menu - 8 - topo);
   return topo + Math.max(0, desce);
 }
+// Link do menu: perto (até ~1,3 tela), rola suave. Longe, não mostra o caminho (as cenas presas
+// passariam todas na frente): a tela escurece com a logo, pula direto e reaparece já na seção.
+let saltando = false;
+function saltarPara(alvoFn) {
+  const destino = () => (typeof alvoFn === "function" ? alvoFn() : alvoFn);
+  const atual = lenis ? lenis.scroll : scrollY;
+  if (reduzir || Math.abs(destino() - atual) < innerHeight * 1.3) return rolarPara(destino(), 1.1);
+  if (saltando) return; saltando = true;
+  const veu = $("#veu") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "veu", className: "veu",
+    innerHTML: '<img src="assets/logo-vh-topo.webp" alt="" width="144" height="138">' }));
+  veu.setAttribute("aria-hidden", "true");
+  rolandoPorCodigo = true;
+  gsap.timeline()
+    .fromTo(veu, { autoAlpha: 0 }, { autoAlpha: 1, duration: .32, ease: "power2.in" })
+    .fromTo($("img", veu), { scale: .9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .3, ease: "power2.out" }, .1)
+    .add(() => {
+      const y = destino();
+      if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else scrollTo(0, y);
+      ScrollTrigger.update();
+      // cenas com scrub "correm atrás" da rolagem: termina essa corrida já, escondido, pra não aparecer mexendo
+      ScrollTrigger.getAll().forEach((st) => {
+        const tw = st.getTween?.(), t = tw && (typeof tw.progress === "function" ? tw : tw.tween);
+        if (t && typeof t.progress === "function") t.progress(1);
+        else if (st.vars.scrub && st.animation) st.animation.progress(st.progress);
+      });
+    })
+    .to({}, { duration: .12 }) // um respiro pra o navegador desenhar a seção nova antes de revelar
+    .to(veu, { autoAlpha: 0, duration: .55, ease: "power2.out", onComplete: () => { saltando = false; rolandoPorCodigo = false; } });
+}
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const id = a.getAttribute("href");
   e.preventDefault();
-  if (id === "#inicio") return rolarPara(0);
+  if (id === "#inicio") return saltarPara(0);
   const sec = $(id); if (!sec) return;
-  rolarPara(alvoDaSecao(sec));
+  saltarPara(() => alvoDaSecao(sec));
 });
 
 /* =========================================================================
@@ -161,7 +190,8 @@ document.addEventListener("click", (e) => {
 function sairDoLoader() {
   const l = $("#loader");
   if (reduzir) { l.remove(); return; }
-  gsap.set(".ld-txt", { animation: "none", opacity: 1 }); // a animação CSS (fill forwards) seguraria a opacidade
+  gsap.set(".ld-txt", { animation: "none", opacity: 1, y: 0 }); // a animação CSS (fill forwards) seguraria opacidade e posição
+  gsap.set(".ld-linha", { animation: "none", scaleX: 1 });
   gsap.timeline({ onComplete: () => l.remove() })
     .to(l.children, { y: -16, autoAlpha: 0, duration: .45, ease: "power2.in" })
     .to(l, { autoAlpha: 0, duration: .65, ease: "power2.inOut" }, .2);
@@ -692,13 +722,33 @@ function montarDiagnostico() {
     const { r, p } = pontos(), d = p - r;
     return d === 0 ? 0 : Math.sign(d) * [0, .55, .82, 1][Math.min(3, Math.abs(d))];
   }
-  const desenharBal = () => vid.c.desenhar(vid.pos);
+  // Parada de propósito (pedido do Gabriel, 07/12): sem respiração, sem balanço de chegada e sem
+  // prévia no hover. Ela só se mexe quando uma resposta muda o placar (tween de est.base em trocarPose).
+  const est = { base: 0, hover: 0 };
+  let tBase = null, tHover = null;
+  const desenharBal = () => { if (!vid.c) return; vid.pos = gsap.utils.clamp(-1, 1, est.base); vid.c.desenhar(vid.pos); };
+  const viva = () => desenharBal();
+  function preverLado() {} // a prévia no hover mexia a balança sem resposta: desligada
+  function impacto(resposta) { // o documento cai no prato: faíscas, brilho e o placar pula
+    if (reduzir) return;
+    const sim = resposta === "Sim", cor = sim ? "#DDBF8C" : "#C25B5B";
+    const box = balanca.getBoundingClientRect(), px = (sim ? .82 : .18) * box.width, py = .55 * box.height;
+    for (let k = 0; k < 18; k++) {
+      const s = document.createElement("i"); s.className = "bal-faisca"; s.style.background = cor; s.style.color = cor; s.style.left = px + "px"; s.style.top = py + "px";
+      balanca.appendChild(s);
+      const ang = -Math.PI * (.1 + .8 * Math.random()), dist = 40 + Math.random() * 80;
+      gsap.fromTo(s, { x: 0, y: 0, scale: 1, autoAlpha: 1 }, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist + 18, scale: .2, autoAlpha: 0, duration: .7 + Math.random() * .5, ease: "power2.out", onComplete: () => s.remove() });
+    }
+    gsap.fromTo(sim ? ".bal-brilho-p" : ".bal-brilho-r", { scale: .7 }, { scale: 1.25, duration: .5, yoyo: true, repeat: 1, ease: "power2.out" });
+    gsap.fromTo(sim ? "#pt-p" : "#pt-r", { scale: 1.7 }, { scale: 1, duration: .6, ease: "back.out(3)" });
+  }
   function carregarVideoBal() {
     quadrosBalanca().then((qs) => { // os mesmos quadros da seção dos documentos (baixados uma vez só)
       const c = canvasBalanca($(".bal-poses"), qs, "bal-video");
       Object.assign(vid, { pronto: true, c, cv: c.cv });
-      vid.pos = alvoPos(); desenharBal();
+      est.base = alvoPos(); desenharBal();
       balanca.classList.add("com-video");
+      viva();
     }).catch(carregarPoses);
   }
   const ioBal = new IntersectionObserver((es) => {
@@ -722,8 +772,10 @@ function montarDiagnostico() {
     if (vid.pronto) {
       diag.pose = nova;
       const alvo = alvoPos();
-      if (alvo === vid.pos) { gsap.fromTo(vid.cv, { y: 0 }, { y: 5, duration: .12, yoyo: true, repeat: 1 }); return; }
-      gsap.to(vid, { pos: alvo, duration: .55 + Math.abs(alvo - vid.pos) * .85, ease: "power2.inOut", overwrite: true, onUpdate: desenharBal });
+      tHover?.kill(); gsap.to(est, { hover: 0, duration: .5 });
+      if (alvo === est.base) { gsap.fromTo(vid.cv, { y: 0 }, { y: 6, duration: .12, yoyo: true, repeat: 1 }); return; }
+      tBase?.kill(); // assenta com um quique leve (é resposta a um clique), como prato que recebeu peso
+      tBase = gsap.to(est, { base: alvo, duration: 1.5, ease: "elastic.out(1, .6)", onUpdate: desenharBal });
       return;
     }
     carregarPoses();
@@ -747,7 +799,7 @@ function montarDiagnostico() {
     gsap.to(o, { t: 1, duration: .75, ease: "power1.inOut", onUpdate: () => {
       const t = o.t, x = x0 + (x1 - x0) * t, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * alto + t * t * y1;
       gsap.set(d, { x, y, rotation: t * 220, scale: 1 - t * .45 });
-    }, onComplete: () => { d.remove(); depois(); } });
+    }, onComplete: () => { d.remove(); impacto(resposta); depois(); } });
   }
   function desenharChips() {
     const itens = PERGUNTAS.filter((q) => diag.respostas[q.id]).map((q) => {
@@ -817,6 +869,22 @@ function montarDiagnostico() {
   }
   function irPasso(i) { diag.editando = true; mostrar(i); }
   function ligar() {
+    if (!reduzir) $$(".diag-op[data-r]", palco).forEach((b) => {
+      const lado = b.dataset.r === "Sim" ? .2 : -.2;
+      b.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && preverLado(lado));
+      b.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && preverLado(0));
+      b.addEventListener("focus", () => preverLado(lado)); b.addEventListener("blur", () => preverLado(0));
+    });
+    if (temHover && !reduzir) $$(".diag-op", palco).forEach((b) => { // cartão inclina de leve e a luz segue o mouse
+      const rx = gsap.quickTo(b, "rotationX", { duration: .5, ease: "power3" }), ry = gsap.quickTo(b, "rotationY", { duration: .5, ease: "power3" });
+      gsap.set(b, { transformPerspective: 700 });
+      b.addEventListener("pointermove", (e) => {
+        const r = b.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+        b.style.setProperty("--mx", nx * 100 + "%"); b.style.setProperty("--my", ny * 100 + "%");
+        rx((.5 - ny) * 10); ry((nx - .5) * 12);
+      });
+      b.addEventListener("pointerleave", () => { rx(0); ry(0); });
+    });
     $$(".diag-op[data-r]", palco).forEach((b) => b.addEventListener("click", () => {
       if (palco.dataset.ocupado) return; palco.dataset.ocupado = 1;
       const q = PERGUNTAS[diag.passo];
@@ -836,6 +904,7 @@ function montarDiagnostico() {
     });
   }
   palco.innerHTML = htmlPasso(0); ligar(); progresso();
+  // (sem giro com mouse/giroscópio: a balança do Diagnóstico fica parada até a resposta mudar)
   // entrada da seção
   if (!reduzir) {
     gsap.fromTo(".diag-balanca", { y: 34, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.5, ease: "power2.out",
@@ -924,43 +993,68 @@ function montarQuem() {
   const tl = gsap.timeline({ scrollTrigger: { trigger: ".quem", start: "top 65%", toggleActions: "play none none reverse" } });
   tl.fromTo(".qf-in", { clipPath: "inset(100% 0% 0% 0% round 200px 200px 18px 18px)" }, { clipPath: "inset(0% 0% 0% 0% round 200px 200px 18px 18px)", duration: 1.2, ease: "power3.inOut" }, 0)
     .fromTo([".qf-img", ".qf-ph"], { scale: 1.25 }, { scale: 1, duration: 1.5, ease: "power3.out" }, .1)
-    .fromTo(".quem-selo", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 1, ease: "power2.out" }, .9)
+    .fromTo(".quem-selo", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 1, ease: "power2.out" }, 1.9)
     .fromTo(linhas, { yPercent: 105 }, { yPercent: 0, duration: 1.1, stagger: .06, ease: "power2.out" }, .35)
     .fromTo(".ass-revela", { scaleX: 0 }, { scaleX: 1, transformOrigin: "0% 50%", duration: 1.4, ease: "power1.inOut" }, 1.1);
 }
 function montarInsta() {
   const tr = $("#insta-trilho");
+  const base = $$(".story", tr);
   if (temHover) { // arrastar com o mouse
-    let x0 = 0, s0 = 0, ativo = false, moveu = 0;
-    tr.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; ativo = true; moveu = 0; x0 = e.clientX; s0 = tr.scrollLeft; tr.classList.add("arrastando"); tr.setPointerCapture(e.pointerId); });
-    tr.addEventListener("pointermove", (e) => { if (!ativo) return; const dx = e.clientX - x0; moveu = Math.max(moveu, Math.abs(dx)); tr.scrollLeft = s0 - dx; });
+    let x0 = 0, s0 = 0, ativo = false;
+    tr.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; ativo = true; x0 = e.clientX; s0 = tr.scrollLeft; tr.classList.add("arrastando"); tr.setPointerCapture(e.pointerId); });
+    tr.addEventListener("pointermove", (e) => { if (!ativo) return; tr.scrollLeft = s0 - (e.clientX - x0); });
     const solta = () => { if (!ativo) return; ativo = false; tr.classList.remove("arrastando"); };
     tr.addEventListener("pointerup", solta); tr.addEventListener("pointercancel", solta);
   }
-  if (reduzir) return;
-  // Correm sozinhos de uma ponta à outra (ida e volta, pausa curta em cada ponta).
-  // Toque, clique, arrastar ou roda param; quando a seção sai da tela e volta, voltam a correr.
-  let parado = false, visivel = false, dir = 1, espera = 0, ult = 0, pos = 0;
-  const VEL = celular() ? 90 : 120; // px por segundo
+  const entrar = () => gsap.fromTo($$(".story", tr), { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.3, stagger: .06, ease: "power2.out",
+    scrollTrigger: { trigger: tr, start: "top 85%", toggleActions: "play none none reverse" } });
+  if (reduzir) { entrar(); return; }
+
+  // Esteira infinita: os cards passam sozinhos da direita pra esquerda, sem parar e sem fim.
+  // Com 5 cards eles cabiam inteiros numa tela larga e não havia pra onde correr; por isso o
+  // conjunto é copiado até sobrar dos dois lados, e a rolagem "pula" um conjunto inteiro sem a
+  // pessoa perceber. Toque e arrastar pausam (hover não: com o mouse parado em cima ela pareceria quebrada); ao soltar, ela volta logo (mouse na hora, dedo em .4 s).
+  tr.classList.add("esteira");
+  const copia = () => base.forEach((el) => { const c = el.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.classList.add("story-copia"); tr.appendChild(c); });
+  let setW = 0;
+  const medir = () => {
+    const todos = $$(".story", tr);
+    setW = todos[base.length].offsetLeft - todos[0].offsetLeft;
+    while (tr.scrollWidth - tr.clientWidth < setW * 2 + 10) copia();
+  };
+  copia(); copia(); medir();
+  entrar();
+  let pos = setW; tr.scrollLeft = pos;
+  const VEL = celular() ? 60 : 80; // px por segundo (pedido do Gabriel: 38/48 ficou lento)
+  let visivel = false, pausas = 0, retoma = 0, ult = 0, rodando = false, parou = true;
+  const encaixa = (x) => (x < setW * .5 ? x + setW : x > setW * 1.5 ? x - setW : x);
   function andar(t) {
-    if (!visivel || parado) { ult = 0; return; }
+    if (!visivel) { rodando = false; ult = 0; return; }
     requestAnimationFrame(andar);
     const dt = ult ? Math.min(.05, (t - ult) / 1000) : 0; ult = t;
-    if (espera > 0) { espera -= dt; return; }
-    const max = tr.scrollWidth - tr.clientWidth; if (max <= 0) return;
-    pos = gsap.utils.clamp(0, max, pos + dir * VEL * dt);
-    tr.scrollLeft = pos;
-    if (pos >= max - .5 || pos <= .5) { dir = pos >= max - .5 ? -1 : 1; espera = .9; }
+    if (pausas > 0 || t < retoma) { pos = tr.scrollLeft; parou = true; return; } // a pessoa mexe: segue o dedo
+    if (parou) { parou = false; retoma = t; } // voltou: acelera de 0 à velocidade cheia em .5 s (sem tranco)
+    const arranque = Math.min(1, (t - retoma) / 500);
+    pos = encaixa(pos + VEL * arranque * dt); tr.scrollLeft = pos;
   }
-  const correr = () => { if (parado || !visivel) return; tr.classList.add("correndo"); pos = tr.scrollLeft; ult = 0; requestAnimationFrame(andar); };
-  const pararInsta = () => { parado = true; tr.classList.remove("correndo"); };
-  ["pointerdown", "wheel", "touchstart", "keydown"].forEach((ev) => tr.addEventListener(ev, pararInsta, { passive: true }));
-  new IntersectionObserver(([e]) => {
-    if (e.intersectionRatio > .35 && !visivel) { visivel = true; correr(); }
-    else if (!e.isIntersecting && visivel) { visivel = false; parado = false; tr.classList.remove("correndo"); } // saiu: na volta corre de novo
-  }, { threshold: [0, .35, .7] }).observe(tr);
-  gsap.fromTo($$(".story", tr), { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.3, stagger: .1, ease: "power2.out",
-    scrollTrigger: { trigger: tr, start: "top 85%", toggleActions: "play none none reverse" } });
+  const ligar = () => { if (rodando || !visivel) return; rodando = true; pos = tr.scrollLeft; requestAnimationFrame(andar); };
+  // Rolagem manual (dedo, arrastar) também pode cruzar a ponta: encaixa de volta no conjunto do meio.
+  tr.addEventListener("scroll", () => {
+    if (pausas === 0 && performance.now() >= retoma) return;
+    const n = encaixa(tr.scrollLeft); if (n !== tr.scrollLeft) tr.scrollLeft = n; pos = n;
+  }, { passive: true });
+  const pausa = () => { pausas++; };
+  // volta logo (pedido do Gabriel: 2 s parecia travado). Mouse: na hora; dedo: .4 s, pra não cortar o deslize.
+  const solta = (ms = 0) => { pausas = Math.max(0, pausas - 1); retoma = performance.now() + ms; };
+  tr.addEventListener("touchstart", pausa, { passive: true });
+  const soltaDedo = () => solta(400);
+  tr.addEventListener("touchend", soltaDedo, { passive: true }); tr.addEventListener("touchcancel", soltaDedo, { passive: true });
+  if (temHover) { tr.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") { pausa(); addEventListener("pointerup", () => solta(0), { once: true }); } }); }
+  // Roda: só a horizontal (trackpad de lado) mexe na esteira; a vertical continua descendo a página.
+  tr.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) retoma = performance.now() + 400; }, { passive: true });
+  addEventListener("resize", () => { medir(); pos = encaixa(tr.scrollLeft); });
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) ligar(); }, { threshold: 0 }).observe(tr);
 }
 function montarComo() {
   if (reduzir) return;
@@ -992,42 +1086,43 @@ function montarComo() {
   medir();
 }
 function montarCta() {
-  const caixa = $("#cta-balanca"), dica = $(".cta-dica");
+  const caixa = $("#cta-logo"), giro = $(".cl-giro"), brilho = $(".cl-brilho"), dica = $(".cta-dica");
   if (reduzir) return;
   gsap.fromTo(caixa, { y: 34, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.6, ease: "power2.out", scrollTrigger: { trigger: ".cta", start: "top 70%", toggleActions: "play none none reverse" } });
   gsap.fromTo(".cta .btn", { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2, ease: "power2.out", scrollTrigger: { trigger: ".cta", start: "top 55%", toggleActions: "play none none reverse" } });
-  // A balança do fim é o vídeo (mesmos quadros): o mouse (computador) ou o giroscópio (celular) fazem os pratos penderem.
-  const bal = { pos: 0 };
-  let c = null, visivel = false, balanco = null;
-  const desenhar = () => c && c.desenhar(bal.pos);
-  const irPos = gsap.quickTo(bal, "pos", { duration: 1.1, ease: "power3", onUpdate: desenhar });
+  // A logo em metal: flutua de leve, a luz passa pelo metal ao chegar e de tempos em tempos,
+  // e inclina com o mouse (computador) ou com o giroscópio (celular).
+  const flut = gsap.to(".cl-in", { y: -8, duration: 2.8, yoyo: true, repeat: -1, ease: "sine.inOut", paused: true });
+  const luz = { x: 130 }, pintar = () => brilho.style.setProperty("--bx", luz.x + "%");
+  const passada = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 3.4 })
+    .fromTo(luz, { x: 130 }, { x: -30, duration: 1.3, ease: "power2.inOut", onUpdate: pintar });
+  let visivel = false;
   new IntersectionObserver((es) => {
     visivel = es[0].isIntersecting;
-    balanco?.paused(!visivel);
-    if (visivel && !c) quadrosBalanca().then((qs) => { if (c) return; c = canvasBalanca(caixa, qs); caixa.classList.add("com-video"); desenhar(); }).catch(() => {});
-  }, { rootMargin: "600px 0px" }).observe(caixa);
+    flut.paused(!visivel); passada.paused(!visivel);
+  }).observe(caixa);
+  const ry = gsap.quickTo(giro, "rotationY", { duration: 1.2, ease: "power3" }), rx = gsap.quickTo(giro, "rotationX", { duration: 1.2, ease: "power3" });
+  const inclinar = (nx, ny) => { ry(nx * 34); rx(-ny * 22); };
 
   if (temHover) {
-    gsap.set(caixa, { transformPerspective: 900 });
-    const ry = gsap.quickTo(caixa, "rotationY", { duration: 1.2, ease: "power3" });
     const cta = $(".cta");
-    cta.addEventListener("pointermove", (e) => { const nx = e.clientX / innerWidth - .5; ry(nx * 14); irPos(gsap.utils.clamp(-.7, .7, nx * 1.5)); });
-    cta.addEventListener("pointerleave", () => { ry(0); irPos(0); });
+    cta.addEventListener("pointermove", (e) => inclinar(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5));
+    cta.addEventListener("pointerleave", () => inclinar(0, 0));
     return;
   }
-  // Celular: inclinar o telefone pende a balança. Enquanto o sensor não responde, ela balança sozinha, de leve.
-  balanco = gsap.fromTo(bal, { pos: -.2 }, { pos: .2, duration: 2.6, yoyo: true, repeat: -1, ease: "sine.inOut", onUpdate: desenhar, paused: true });
+  // Celular: enquanto o sensor não responde, a logo balança sozinha, de leve.
+  let balanco = gsap.fromTo(giro, { rotationY: -10 }, { rotationY: 10, duration: 3, yoyo: true, repeat: -1, ease: "sine.inOut" });
   if (!("DeviceOrientationEvent" in window)) return;
   if (typeof DeviceOrientationEvent.requestPermission === "function") dica.textContent = "Toque e incline o celular"; // iPhone pede licença no 1º toque
   dica.hidden = false;
   let usou = false;
-  giroscopio((nx) => {
+  giroscopio((nx, ny) => {
     if (!visivel) return;
     if (!usou) {
       if (Math.abs(nx) < .1) return; // só assume quando a pessoa inclina de verdade
-      usou = true; balanco.kill(); balanco = null; gsap.to(dica, { autoAlpha: 0, duration: .6 });
+      usou = true; balanco.kill(); gsap.to(dica, { autoAlpha: 0, duration: .6 });
     }
-    irPos(gsap.utils.clamp(-1, 1, nx * 2.2));
+    inclinar(gsap.utils.clamp(-.6, .6, nx * 1.6), gsap.utils.clamp(-.5, .5, ny * 1.2));
   });
 }
 
@@ -1039,52 +1134,47 @@ function montarFaq() {
   const n2 = (i) => String(i + 1).padStart(2, "0");
   let atual = 0, ocupado = false, aberto = false;
   lista.innerHTML = FAQ.map((f, i) => `<li><button type="button" data-i="${i}" aria-controls="faq-dir"><small>${n2(i)}</small>${f.p}</button></li>`).join("");
-  const resposta = (i) => `<div class="faq-r"><p class="faq-rot"><span>PERGUNTA ${n2(i)}</span><span>FLS. ${n2(i)}</span></p>
-    <h3>${FAQ[i].p}</h3><p>${FAQ[i].r}</p>
+  // Esquerda = as perguntas; direita = a resposta (é ela o título da página). Clicar troca só o lado direito, sem virar folha.
+  const resposta = (i) => `<div class="faq-r"><p class="faq-rot"><span>RESPOSTA ${n2(i)}</span><span>FLS. ${n2(i)}</span></p>
+    <p class="faq-ref">${FAQ[i].p}</p>
+    <p class="faq-resp">${FAQ[i].r}</p>
     <a class="btn btn-escuro" target="_blank" rel="noopener" href="${linkWhats(msgFaq(FAQ[i].p))}">Perguntar sobre isso</a>
-    <div class="faq-pe"><button class="faq-voltar" type="button">← Índice</button><span>Vitoria Holtz Sulino</span></div></div>`;
+    <div class="faq-pe"><button class="faq-voltar" type="button">← Perguntas</button><span>Vitoria Holtz Sulino</span></div></div>`;
   const mostrar = (i) => {
     atual = i; dir.innerHTML = resposta(i);
     $(".faq-voltar", dir).addEventListener("click", fecharCel);
     $$("button", lista).forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
   };
   mostrar(0);
+  const partes = () => $$(".faq-rot, .faq-ref, .faq-resp, .btn, .faq-pe", dir);
+  const entrar = () => gsap.fromTo(partes(), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: .1, ease: "power2.out", onComplete: () => (ocupado = false) });
 
-  // Computador: a página da direita vira pra esquerda e revela a nova resposta por baixo
-  function virar(i) {
+  // Computador: a resposta antiga some devagar e a nova entra linha a linha, no mesmo lugar.
+  function trocar(i) {
     if (ocupado || i === atual) return;
-    const velha = dir.innerHTML;
-    mostrar(i);
-    if (reduzir) return;
+    if (reduzir) return mostrar(i);
     ocupado = true;
-    const f = document.createElement("div");
-    f.className = "faq-folha"; f.setAttribute("aria-hidden", "true"); f.inert = true;
-    f.innerHTML = `<div class="faq-frente">${velha}<span class="faq-sombra"></span></div><div class="faq-verso"></div>`;
-    livro.appendChild(f);
-    gsap.timeline({ onComplete: () => { f.remove(); ocupado = false; } })
-      .fromTo(f, { rotationY: 0 }, { rotationY: -180, duration: .95, ease: "power2.inOut" })
-      .fromTo($(".faq-sombra", f), { opacity: 0 }, { opacity: 1, duration: .5, ease: "power1.in" }, 0)
-      .to(f, { autoAlpha: 0, duration: .2 }, .78);
+    $$("button", lista).forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+    gsap.to(partes(), { y: -10, autoAlpha: 0, duration: .45, stagger: .04, ease: "power2.in", onComplete: () => { mostrar(i); entrar(); } });
   }
-  // Celular: uma página só. O índice vira (como folha) e mostra a resposta; "← Índice" vira de volta.
+  // Celular: uma página só. As perguntas saem esmaecendo e a resposta entra no lugar; "← Perguntas" volta.
   function abrirCel(i) {
     if (ocupado) return;
-    mostrar(i); aberto = true;
-    if (reduzir) return gsap.set(esq, { autoAlpha: 0 });
+    aberto = true;
+    if (reduzir) { mostrar(i); return gsap.set(esq, { autoAlpha: 0 }); }
     ocupado = true;
-    gsap.fromTo(esq, { rotationY: 0 }, { rotationY: -180, duration: .95, ease: "power2.inOut", onComplete: () => { gsap.set(esq, { autoAlpha: 0 }); ocupado = false; } });
+    gsap.to(esq, { autoAlpha: 0, y: -10, duration: .5, ease: "power2.in", onComplete: () => { mostrar(i); entrar(); } });
   }
   function fecharCel() {
     if (!aberto || ocupado) return;
     aberto = false;
-    gsap.set(esq, { autoAlpha: 1 });
-    if (reduzir) return;
+    if (reduzir) return gsap.set(esq, { autoAlpha: 1, y: 0 });
     ocupado = true;
-    gsap.fromTo(esq, { rotationY: -180 }, { rotationY: 0, duration: .95, ease: "power2.inOut", onComplete: () => (ocupado = false) });
+    gsap.fromTo(esq, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .9, ease: "power2.out", onComplete: () => (ocupado = false) });
   }
   lista.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-i]"); if (!b) return;
-    if (celular()) abrirCel(+b.dataset.i); else virar(+b.dataset.i);
+    if (celular()) abrirCel(+b.dataset.i); else trocar(+b.dataset.i);
   });
   addEventListener("resize", () => { if (!celular() && aberto) { aberto = false; gsap.set(esq, { clearProps: "all" }); } });
 
@@ -1095,13 +1185,13 @@ function montarFaq() {
   const pc = !celular();
   const capa = document.createElement("div");
   capa.className = "faq-capa"; capa.setAttribute("aria-hidden", "true"); capa.inert = true;
-  capa.innerHTML = `<div class="faq-frente"><svg><use href="#vh"/></svg><span>LIVRO DE DÚVIDAS</span></div><div class="faq-verso">${pc ? `<div class="faq-pag faq-esq-copia">${esq.innerHTML.replace(/ id="[^"]*"/g, "")}</div>` : ""}</div>`;
+  capa.innerHTML = `<div class="faq-frente"><img src="assets/logo-vh-topo.webp" alt="" width="144" height="138"><span>LIVRO DE DÚVIDAS</span></div><div class="faq-verso">${pc ? `<div class="faq-pag faq-esq-copia">${esq.innerHTML.replace(/ id="[^"]*"/g, "")}</div>` : ""}</div>`;
   livro.appendChild(capa);
   if (pc) gsap.set(esq, { autoAlpha: 0 });
   ScrollTrigger.create({ trigger: livro, start: "top 62%", once: true, onEnter: () => {
     gsap.timeline({ delay: .15, onComplete: () => { gsap.set(esq, { autoAlpha: 1 }); capa.remove(); } })
-      .fromTo(capa, { rotationY: 0 }, { rotationY: -180, duration: 1.5, ease: "power2.inOut" })
-      .to(capa, { autoAlpha: 0, duration: .3 }, pc ? 1.5 : 1.2);
+      .fromTo(capa, { rotationY: 0 }, { rotationY: -180, duration: 2.2, ease: "power2.inOut" })
+      .to(capa, { autoAlpha: 0, duration: .4 }, pc ? 2.2 : 1.75);
   } });
 }
 function montarTitulos() {
@@ -1121,7 +1211,7 @@ function montarTransicoes() {
   // Nada passa por cima de nada: enquanto a próxima seção sobe, o conteúdo da que sai
   // sobe um pouco mais rápido (parallax), encolhe pra cima e esmaece. Ele se afasta da
   // próxima seção, então nunca fica coberto nem cortado.
-  const SAI = [[".vit-palco", ".docs"], [".docs-palco", ".horizontal"], [".hz-palco", ".diag"], [".diag-grid", ".raiox"], [".raiox > :not(.rx-cartao)", ".quem"], [".quem-grid", ".insta"], [".como > *", ".faq"], [".faq > *", ".cta"]];
+  const SAI = [[".vit-palco", ".quem"], [".quem-grid", ".docs"], [".docs-palco", ".horizontal"], [".hz-palco", ".diag"], [".diag-grid", ".raiox"], [".raiox > :not(.rx-cartao)", ".insta"], [".como > *", ".faq"], [".faq > *", ".cta"]];
   // sempre o CONTEÚDO, nunca a seção com o fundo (o fundo subindo deixa faixa preta), nem seção presa ou com filho position: fixed
   SAI.forEach(([sai, prox]) => {
     gsap.fromTo(sai, { scale: 1, y: 0, autoAlpha: 1 }, { scale: .96, y: () => -innerHeight * .1, autoAlpha: .55, ease: "none", transformOrigin: "50% 0%",
@@ -1133,18 +1223,34 @@ function montarTransicoes() {
    12. Topo, WhatsApp flutuante, cursor, botões magnéticos, pausa fora da tela
    ========================================================================= */
 const topo = $("#topo");
-let ultimoY = 0, ultimaCor = 0;
+let ultimaCor = 0;
+// O menu NUNCA some (pedido do Gabriel, 07/12): esconder ao descer fazia ele "travar" nas cenas presas,
+// onde a rolagem vai e volta alguns pixels. Ele só troca de cor: letra escura em fundo claro, clara em fundo escuro.
+// A cor vem do fundo real que está embaixo do menu (não de uma lista de seções), então seção nova ou fundo trocado já funcionam.
+function luz(cor) {
+  const m = cor && cor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+  if (!m || (m[4] !== undefined && +m[4] < .5)) return null;
+  return (.2126 * m[1] + .7152 * m[2] + .0722 * m[3]) / 255;
+}
+function fundoClaro() {
+  const y = topo.offsetHeight + 2;
+  for (const n of document.elementsFromPoint(innerWidth / 2, y)) {
+    if (topo.contains(n) || n.closest("#menu-cel")) continue;
+    if (n.getBoundingClientRect().width < innerWidth * .9) continue; // card, foto ou botão: só conta o fundo da seção (o que ocupa a largura toda)
+    const vit = n.closest(".vitrine");
+    if (vit) return vit.classList.contains("tema-claro");
+    const cs = getComputedStyle(n);
+    let l = luz(cs.backgroundColor);
+    if (l === null && cs.backgroundImage.includes("gradient")) l = luz(cs.backgroundImage);
+    if (l !== null) return l > .5;
+  }
+  return false;
+}
 function atualizarTopo() {
   const y = lenis ? lenis.scroll : scrollY;
   topo.classList.toggle("rolou", y > 40);
-  topo.classList.toggle("escondido", y > ultimoY + 4 && y > 400 && !rolandoPorCodigo);
-  if (y < ultimoY - 4) topo.classList.remove("escondido");
-  ultimoY = y;
-  const agora = performance.now(); if (agora - ultimaCor < 120) return; ultimaCor = agora;
-  const el = document.elementsFromPoint(innerWidth / 2, topo.offsetHeight + 2).find((n) => !topo.contains(n) && n.closest("section, footer"));
-  const sec = el?.closest("section, footer");
-  const claro = sec && (sec.matches(".docs, .quem, .como") || (sec.matches(".vitrine") && sec.classList.contains("tema-claro")));
-  topo.classList.toggle("claro", !!claro);
+  const agora = performance.now(); if (agora - ultimaCor < 80) return; ultimaCor = agora;
+  topo.classList.toggle("claro", fundoClaro());
 }
 function montarTopo() {
   if (lenis) lenis.on("scroll", atualizarTopo); else addEventListener("scroll", atualizarTopo, { passive: true });

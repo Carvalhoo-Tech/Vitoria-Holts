@@ -57,12 +57,19 @@ Frase-guia da vitrine: "Arraste pro lado. Encontre o seu caso."
 | Texto em fundo escuro | Off-white | `#F5F1EA` |
 | Alerta (pendências, uso mínimo) | Vinho | `#8E2F2F` |
 
-### Logo (a cliente não tem: criar em código, SVG)
+### Logo (decisão de 07/12/2026: logo em metal gerada por IA)
+- **Em uso:** monograma **VH dentro do contorno de uma casa, em cobre 3D** (Gemini, escolhida pelo Gabriel entre 3; original `assets/ia-original/logo-monograma-casa.jpeg`). O monograma desenhado em SVG (descrito abaixo) foi recusado ("esse logo não tá legal") e só sobra como símbolo `#vh` nos placeholders de foto.
+- Arquivos: `assets/ia/logo-vh.webp` (708 px) e `m/` (420), `assets/logo-vh-topo.webp` (144 px, topo/rodapé/stories/capa do FAQ), `assets/favicon.png` e `apple-touch-icon.png`. O nome e "ADVOCACIA IMOBILIÁRIA" continuam em texto no código (nunca pedir texto à IA).
+- **Loader:** o contorno da casa se desenha em linha cobre, a logo em metal aparece por cima e uma faixa de luz passa pelo metal (máscara com a própria logo), tudo em CSS no `<head>`; depois vem a balança em linha.
+- **CTA final:** a logo substituiu a balança (ver item 11).
+- Prompt que funcionou: o "B" (VH dentro do contorno de casa) e depois a versão em metal (prompt "C"), ambos no Gemini.
+
+### Logo antiga (recusada, só referência)
 - **Monograma "VH"** em Cormorant Garamond 600: o V e o H entrelaçados, com a perna direita do V passando por trás da haste esquerda do H. O travessão do H é substituído por um **telhado fino** (um "^" de traço reto), que liga as duas hastes e lembra uma casa. Uma linha horizontal fina embaixo funciona como base/terreno.
 - Ao lado (ou embaixo, no celular): **"Vitoria Holtz Sulino"** em Cormorant itálico + "ADVOCACIA IMOBILIÁRIA" em Oswald espaçada, pequena.
 - Cores: cobre `#C26A3D` no monograma; off-white ou quase preto no nome, conforme o fundo.
 - Versões: completa (topo e rodapé), só o monograma (favicon, loader, botão flutuante).
-- **Loader:** o monograma se desenha em traço (stroke) e depois preenche. Em seguida a balança se desenha.
+- **Loader:** o monograma (logo 3D cobre, `assets/ia/m/logo-vh.webp`) se desenha em traço e aparece com um brilho passando; um traço dourado fino abre embaixo e sobem "Vitoria Holtz Sulino" (Cormorant itálico, off-white) + "ADVOCACIA IMOBILIÁRIA" (Oswald, `#DDBF8C`). **Sem balança no loader** (07/12: a balança de linhas ficou feia, e a foto real competiria com a logo; a balança de verdade já aparece em 3 seções).
 - Salvar `assets/logo.svg` e `assets/logo-monograma.svg`. Mostrar à cliente para aprovar antes de publicar.
 - Não usar "VHS" (lembra fita de vídeo).
 
@@ -116,9 +123,9 @@ Olá, Dra. Vitoria! Vi seu site e gostaria de agendar uma consulta sobre {área}
 ## Transição e interatividade
 - Passagem de cor: **onda** (`componentes.md` 16.3). O Gabriel achou o círculo repetitivo.
 - Troca: a onda da cor nova sobe a partir da imagem, a imagem antiga sai girando pro lado do gesto, a nova entra com `back.out`, os flutuantes se espalham e voltam em stagger, o nome se escreve letra por letra e a palavra gigante desliza.
-- Extras de acabamento: **loader com o monograma VH e a balança se desenhando** em linha cobre (stroke) · **sem grão** (a textura cinza por cima deixava o preto fosco; o Gabriel quer preto forte) · partículas leves de poeira dourada no Ato 1.
+- Extras de acabamento: **loader com o monograma VH, traço dourado e o nome** (sem balança) · **sem grão** (a textura cinza por cima deixava o preto fosco; o Gabriel quer preto forte) · partículas leves de poeira dourada no Ato 1.
 - Autoplay: só no celular (6 s, só com a vitrine na tela, para ao interagir). **No computador os slides passam com a rolagem** (vitrine presa, ~75% de tela por área); setas, bolinhas e teclado rolam a página até a área.
-- **Setas uma em cada ponta, na altura do meio** (pedido do Gabriel: no canto de baixo ele descia e não via). Contador e bolinhas continuam embaixo. Dica: celular "Arraste pro lado", computador "Role pra ver as 5 áreas".
+- **Setas uma em cada ponta, na altura do meio** (pedido do Gabriel: no canto de baixo ele descia e não via). Contador e bolinhas continuam embaixo. Dica: celular "Arraste pro lado", computador "Desça pra ver as 5 áreas." (nunca "Role": no trackpad o dedo também sobe pra descer).
 
 ## Estilo de animação (referência Higgsfield / Awwwards)
 Escolhas do Gabriel (dez/2026): "os efeitos você escolhe, e que vá acontecendo enquanto rola". Então:
@@ -143,6 +150,7 @@ Escolhas do Gabriel (dez/2026): "os efeitos você escolhe, e que vá acontecendo
    5. *"Regularize."* Os documentos (escritura, matrícula, contrato) voam em arco até a casa e se encaixam atrás dela, as etiquetas são riscadas uma a uma e a casa volta a ter cor. Um **escudo** se desenha em linha dourada em volta (stroke).
    6. *"Seu imóvel merece proteção."* Frase enorme letra por letra; a casa encolhe e "cai" dentro do primeiro slide da vitrine (transição para o próximo bloco).
 2. **Vitrine de universos** (100vh): as 5 áreas, passagem em onda.
+   - **Depois da vitrine vem o "Quem é"** (decisão de 07/12/2026, ver o item 7): ele estava na tela 14 de 21 no celular e na 20 de 26 no computador, e quem parava no meio nunca conhecia a Vitoria. Agora começa na 7,5 (celular) e na 11,7 (computador). A ordem real é: abertura → Ato 1 → vitrine → Quem é → Documentos → momentos → Diagnóstico → Raio-X → Conteúdos → Como funciona → Dúvidas → CTA. Menu: Áreas · Quem é · Documentos · Diagnóstico · Raio-X.
 3. **Contrato x Escritura x Matrícula: a balança pesa os documentos** (fundo creme; decisão de 07/12/2026). Título: *"Você sabe a diferença?"*. Balança (o vídeo da balança, mesmos quadros do Diagnóstico) à esquerda; à direita os 3 cards entram um por um, deitados (foto + nome na frente, explicação no verso).
    - A balança **desce do alto** enquanto a seção sobe. Para cada card: ele entra, a foto do documento voa em arco até um prato, o card gira (rotateX) mostrando o verso e a balança pende. **Contrato** → prato do Risco (pende pra esquerda) · **Escritura** → Protegido (volta ao equilíbrio) · **Matrícula** → Protegido (pende pra direita). Os nomes aparecem embaixo dos pratos (RISCO / PROTEGIDO).
    - Fecha com o **carimbo** (`float-carimbo`) batendo na matrícula e deixando o selo **"REGISTRADO"**, e o lema "Só é dono quem registra." + botão "Tirar uma dúvida".
@@ -151,11 +159,11 @@ Escolhas do Gabriel (dez/2026): "os efeitos você escolhe, e que vá acontecendo
 4. **"O problema aparece no pior momento"** (seção presa, cards correndo na horizontal; no celular vira carrossel): Quando vai vender · Quando precisa dar em garantia · Quando vai financiar (e o risco do leilão) · Na hora do inventário. Cada card com um flutuante e uma linha de texto.
 5. **Diagnóstico do seu imóvel** (o efeito "uau", ver Módulos).
 6. **Raio-X do seu imóvel** (explorar por toque, ver Módulos).
-7. **Quem é:** foto real dela revelada de baixo pra cima com máscara, texto linha por linha, assinatura "Vitoria Holtz Sulino" se escrevendo em itálico e o selo "OAB/UF 99999999".
+7. **Quem é** (fica logo depois da vitrine, ver o item 2; **fundo preto** com brilho `#110E0B`, texto off-white, assinatura `--cobre-claro`, porque creme colado no creme do "Você sabe a diferença?" virava um bloco só): foto real dela revelada de baixo pra cima com máscara, texto linha por linha, assinatura "Vitoria Holtz Sulino" se escrevendo em itálico e, logo abaixo, "ADVOGADA · OAB/UF 99999999" em Oswald pequena com um traço cobre. **A OAB não fica em cima da foto** (pedido do Gabriel, 07/12: a pílula preta escondia a foto); continua visível na seção (regra da OAB).
 8. **Conteúdos do Instagram:** cards em formato story **arrastáveis**, com as frases dos posts dela (texto, não print), e no fim "Ver mais no Instagram". Substitui depoimentos (OAB).
 9. **Como funciona** (linha SVG que se desenha ao rolar): 1. Você me chama no WhatsApp · 2. Analiso a documentação do imóvel · 3. Explico o caminho e os próximos passos.
-10. **Perguntas que eu mais ouço** (fundo preto, decisão de 07/12/2026): um **livro de registro** aberto. A capa abre uma vez quando o livro aparece; página da esquerda = índice com 6 perguntas, da direita = resposta + botão "Perguntar sobre isso" (WhatsApp com a pergunta). Clicar numa pergunta **vira a página**. No celular é uma página só: o índice vira e mostra a resposta, "← Índice" vira de volta. Textos em `FAQ` no `dados.js`, **rascunho: a cliente precisa aprovar**. Aviso: "Respostas gerais e informativas. Cada caso depende da análise da documentação."
-11. **CTA final:** "Não é sobre papel. É sobre segurança." enorme, com a balança (quadros do vídeo) que **pende com o mouse** no computador e **com o giroscópio** no celular ("Incline o celular"; no iPhone, "Toque e incline o celular", que pede a licença do sensor). Sem sensor, balança sozinha de leve. Botão "Agendar uma consulta".
+10. **Perguntas que eu mais ouço** (fundo preto, decisão de 07/12/2026): um **livro de registro** aberto. A capa abre uma vez quando o livro aparece; página da esquerda = **PERGUNTAS** (6), da direita = **RESPOSTA** (o texto da resposta é o título da página, em serifada grande) + botão "Perguntar sobre isso" (WhatsApp com a pergunta). **Sem virar folha ao clicar** (o Gabriel achou bugado, 07/12): a resposta antiga some devagar e a nova entra linha a linha no mesmo lugar, e um traço cobre corre embaixo da pergunta escolhida. No celular é uma página só: as perguntas esmaecem e a resposta entra (com a pergunta em itálico pequeno em cima); "← Perguntas" volta. A capa ainda abre uma vez (2,2 s). Textos em `FAQ` no `dados.js`, **rascunho: a cliente precisa aprovar**. Aviso: "Respostas gerais e informativas. Cada caso depende da análise da documentação."
+11. **CTA final:** "Não é sobre papel. É sobre segurança." enorme, com a **logo em metal** (no lugar da balança, pedido do Gabriel em 07/12) que **inclina com o mouse** no computador e **com o giroscópio** no celular ("Incline o celular"; no iPhone, "Toque e incline o celular", que pede a licença do sensor). Ela flutua de leve e uma faixa de luz passa pelo metal a cada ~5 s. Sem sensor, balança sozinha de leve. Botão "Agendar uma consulta". A balança em vídeo segue nos Documentos e no Diagnóstico.
 12. **Rodapé:** nome, OAB, cidade, Instagram, horário + botão flutuante de WhatsApp.
 
 ## Módulos interativos (`modulos.md`)
@@ -171,6 +179,8 @@ Escolhas do Gabriel (dez/2026): "os efeitos você escolhe, e que vá acontecendo
   4. A área e as divisas descritas na matrícula batem com o imóvel real?
   5. O que você pretende fazer? (Vender · Comprar · Financiar · Herdei / inventário · Só conferir)
 - Balança: cada "Sim" soma +1 em Protegido, e cada "Não" ou "Não sei" soma +1 em Risco. A balança troca de pose conforme o saldo, **uma imagem sai e a outra entra**: `balanca-equilibrada` (saldo 0) · `balanca-risco` (Risco pesa mais) · `balanca-protegido` (Protegido pesa mais), com crossfade + leve `rotate` (±4°) e um "quique" (`elastic.out(1, .5)`). Um pequeno documento voa da resposta até o prato correspondente antes da troca.
+- **Mais vida (pedido do Gabriel, 07/12):** a balança (vídeo) chega balançando e assenta, respira de leve parada, gira um pouco no espaço com o mouse/giroscópio, **prevê o lado** quando o mouse passa na resposta (Sim → Protegido, Não/Não sei → Risco), assenta com quique leve (`elastic.out(1, .6)`, é resposta a clique) e, quando o documento cai no prato, solta faíscas (dourado ou vinho), o brilho do prato pulsa e o placar pula. Cartões de resposta inclinam com o mouse e têm uma luz cobre que segue o cursor (só com hover de verdade: no toque o cartão não fica aceso). Código: `est = { base, hover, sway, ent }` em `montarDiagnostico()`, somados num só `pos`.
+- **Balança parada até a resposta mudar** (pedido do Gabriel, 07/12/2026): sem respiração, sem balanço de chegada, sem prévia no hover das respostas e sem girar com o mouse/giroscópio. Só pende (com quique leve) quando uma resposta muda o placar.
 - Transição entre perguntas: o cartão escolhido encolhe e voa até a barra de progresso (vira um ícone), e a próxima entra de baixo com stagger. Respostas viram chips editáveis no topo.
 - Resultado (sem alarmismo, sem promessa):
   - Mais "Sim": "Pelas suas respostas, a documentação parece em ordem. Uma conferência confirma e evita surpresas."
@@ -356,17 +366,18 @@ Using the attached padlock as reference (the SAME brass padlock, same size, same
 - Auditorias (07/12): abertura cabe nos 4 tamanhos; links do menu ok (o "#diferenca atrás do menu" é alarme falso: a caixa presa começa no topo, o conteúdo tem folga); contraste ok fora dos alarmes falsos conhecidos (verso escuro dos cards, botão); celular lento: 0 erros 404, ~1,1 MB, rolagem ~47 quadros/s.
 
 ## Feedback do Gabriel (07/12/2026) — não repetir
+- **Menu do topo NUNCA some e troca de cor pelo fundo** (07/12): esconder ao descer fazia ele "travar" nas cenas presas (a rolagem vai e volta uns pixels). Fundo claro embaixo → letra escura e fundo creme; fundo escuro → letra clara e fundo preto `rgba(0,0,0,.9)`. A cor é medida no fundo real da seção embaixo do menu (só o que ocupa a largura toda; cards não contam), não numa lista de seções: `fundoClaro()` no main.js.
 - **Celular sem menu:** criado o botão de menu (2 traços que viram X) com painel em tela cheia que abre em círculo a partir do botão; links numerados, botão "Agendar uma consulta", OAB e Instagram. Rolagem parada enquanto aberto.
 - **"Você sabe a diferença?" no celular não prende mais a rolagem:** o leque abre sozinho quando a mesa aparece e o toque vira o card (dica "Toque nos cards pra ver o verso"). No computador continua presa (scrub), o Gabriel não reclamou lá.
 - **Raio-X:** o nome do ponto nunca sai da imagem (ponto perto de baixo → nome em cima; perto da borda → alinhado pro lado de dentro). No celular a seção não força mais 100svh (sobrava meia tela preta antes do "Quem é").
-- **Conteúdos do Instagram correm sozinhos** de uma ponta à outra (ida e volta, 90–120 px/s, pausa curta nas pontas); toque, clique, arrastar ou roda param; ao sair da seção e voltar, correm de novo.
+- **Conteúdos do Instagram: esteira infinita** (pediu 2x). Os cards passam sozinhos da direita pra esquerda sem parar (60 px/s no celular, 80 no computador; 38/48 ficou lento), com os 5 cards copiados e um pulo invisível de um conjunto. A versão de ida e volta falhava: com 5 cards, numa tela larga não havia pra onde correr, e qualquer roda ou toque em cima parava tudo de vez. Agora só toque ou arrastar pausam, e ela volta logo (mouse na hora, dedo em 0,4 s, acelerando em 0,5 s; 2 s parecia travado, o Gabriel pediu); a roda vertical não para (desce a página); hover não pausa (com o mouse parado em cima, ela pareceria quebrada).
 - **Selo vermelho (float-selo) SÓ na seção "Quando a documentação é cobrada"** (card "Quando precisa dar em garantia"). Fora da abertura, do Ato 1 e da vitrine (trocado por cadeado, ampulheta e carimbo). Pedido repetido do Gabriel: não voltar com ele em outro lugar.
 - **Foto da abertura no computador:** a casa não encosta mais na borda de baixo (parecia cortada) e o contorno dourado fecha a casa inteira (paredes + chão).
 - **Ato 1 no celular:** a barra de etapas parecia "arraste pro lado"; entrou o aviso "Continue descendo" (linha que pinga), que some quando a história anda. Nunca "Role pra baixo"/"Role" no aviso: no celular o dedo sobe pra descer a página, então a palavra fala da página ("descendo", "Desça"), não do gesto.
 - **Link "Quem é" no celular cortava a foto:** o `data-foco` (texto) fazia a rolagem mirar só no texto; com as colunas empilhadas, a foto ficava atrás do menu. Agora `data-foco` só vale no computador; no celular a seção começa logo abaixo do menu. A `auditoria-menu.js` da skill tinha o mesmo furo e foi corrigida (agora acusa imagem cortada pelo menu).
 - **Ato 1 não chega mais preto:** a 1ª etapa (frase + planta com cotas) monta enquanto a seção sobe; a saída presa da abertura caiu de 55% pra 32% da tela.
 - **Saída das seções** só começa quando a próxima já ocupa meia tela (`start: "top 50%"`): antes, seção curta apagava enquanto a pessoa lia.
-- **Foto real dela já no site** (`assets/vitoria-abertura.webp` na abertura e `assets/vitoria-quem-e.webp` no "Quem é"), tirada de um **print do Instagram (233×497 px)**: fica mole no computador. Trocar pelo original em alta assim que ela mandar (o original do print está em `assets/fotos-original/`, fora da entrega). Na abertura o fundo cinza da foto foi esticado pra cima (com desfoque), pra preencher o telhado da casa sem linha de emenda.
+- **Foto real dela (07/12): a mesma nos dois lugares**, a de blusa de cetim branca com fundo grafite, a pedido do Gabriel. Veio de um print de 575×571 (`assets/fotos-original/vitoria-camisa-branca-print.png`, fora da entrega), então fica um pouco mole no computador: trocar pelo original em alta assim que ela mandar. Abertura: `assets/vitoria-abertura.webp` (800×1160, o fundo da foto foi esticado pra cima com desfoque pra preencher o telhado; no SVG, `<image width=400 height=580 y=-60 xMidYMax slice>`). "Quem é": `assets/vitoria-quem-e.webp` (720×900, 4:5). A de terno preto (print antigo, 233×497) saiu.
 - **Preto bem forte (pediu 2x):** `#0E0E10` e depois `#050505` com brilho radial `#23…` ainda pareciam cinza. Agora fundo `#000000` e o centro dos gradientes no máximo `#110E0B`. Nunca clarear o fundo.
 - **Letra dourada pequena não se lê:** texto pequeno em fundo escuro usa `--ouro-claro #DDBF8C`, Oswald 500, 11,5–13px. O `#B8945A` fica só em linhas.
 - **Primeira carga não pode ser feia:** o loader se desenha só com CSS (no `<head>`), começa no primeiro quadro, sem esperar o GSAP do CDN; sai se dissolvendo enquanto a abertura já entra (sem cortina com borda dura e sem tela vazia no meio); a foto aparece inteira dentro da casa (nada de máscara em linha reta, que parece faixa cortada); letras do nome começam em `yPercent: 140` (com 115, pedaço do itálico aparecia antes da hora).
@@ -377,6 +388,7 @@ Using the attached padlock as reference (the SAME brass padlock, same size, same
 - **Imagem nunca por cima de texto:** a imagem tem área própria no layout (flex, `max-width`, `object-fit: contain`), o texto fica num bloco separado. Conferir medindo a interseção das caixas. No leque do celular, nenhum texto fica pela metade embaixo de outro card (cards voltam mostrando a frente; o da direita com o nome à direita).
 
 ## Passagens entre seções (07/12/2026)
+- **Links do menu não mostram o caminho** (pedido do Gabriel, 07/12: ia "passando por todas" até o Quem é). Destino a mais de ~1,3 tela: a tela escurece com a logo (`.veu`, ~0,3 s), o site pula direto (`lenis.scrollTo immediate`), as cenas com scrub são finalizadas escondidas e o véu sai (~0,55 s). Perto, continua a rolagem suave. Código: `saltarPara()` no `main.js`.
 - **Recusado pelo Gabriel:** borda curva subindo, seção nova passando por cima da anterior e onda cobrindo o fim do Ato 1. "Corta as coisas": cobria os botões do fim das seções, e clicar no menu fazia a seção chegar cortada.
 - **No lugar:** nada passa por cima de nada. Enquanto a próxima seção sobe, o conteúdo da que sai sobe um pouco mais rápido (parallax, y −10vh), encolhe pra cima (scale .96, origem no topo) e esmaece até .55. Rolar pra trás desfaz (`scrub 1.2`). Código: `montarTransicoes()` no `main.js`.
 - Conferido: clicando em cada link do menu, nenhum conteúdo chega transformado e nenhum botão fica coberto (computador e celular).
@@ -388,7 +400,7 @@ Máximo 2 neste site. Gerar no Kling (Image to Video, 5 s, 16:9, padrão) a part
 |---|---|---|---|
 | `assets/video-original/cadeado-fechando.mp4` | Ato 1, "Regularize." | **Scrub na rolagem** (vira quadros WebP com alfa num canvas; rolar pra trás abre) | cadeado aberto → fechado |
 | `assets/ia-original/kling_20261207_VIDEO_The_brass__3387_0.mp4` ✅ | Diagnóstico | **Toca a cada resposta**, indo até o quadro do saldo (diferença 1 = 55%, 2 = 82%, 3+ = 100%); "Protegido" = o mesmo vídeo **espelhado** no canvas (não precisa do 2º vídeo) | balança equilibrada → pende pra esquerda |
-- **A mesma balança em vídeo aparece em 3 lugares** (07/12): Documentos (scrub), Diagnóstico (a cada resposta) e CTA (mouse/giroscópio). Os quadros são baixados uma vez só (`quadrosBalanca()` no main.js). Ida e volta = vídeo de trás pra frente; outro lado = espelhado. **Não precisa de vídeo novo.**
+- **A mesma balança em vídeo aparece em 2 lugares** (07/12): Documentos (scrub) e Diagnóstico (a cada resposta). No CTA ela deu lugar à logo. Os quadros são baixados uma vez só (`quadrosBalanca()` no main.js). Ida e volta = vídeo de trás pra frente; outro lado = espelhado. **Não precisa de vídeo novo.**
 - Os quadros tinham uma sombra cinza semitransparente na base (some no preto, aparece no creme): limpa no recorte (embaixo de 70% da altura, pixel cinza com alfa < 240 vira transparente). Originais em `assets/video-original/balanca-quadros-com-sombra/`.
 - Feito em 07/12: 32 quadros WebP com transparência em `assets/video/balanca/` (460 px, 1,3 MB) e `assets/video/balanca/m/` (300 px, 717 KB), desenhados num `<canvas>`; baixados só a 900 px da seção e decodificados antes de aparecer. Movimento reduzido ou falha no download: ficam as 3 poses em foto.
 - O vídeo veio com fundo verde-acinzentado (não #00FF00) e sombra: o recorte por "verde acima do maior entre R e B" resolveu. **Marca d’água nos cantos** ("AI" e "KlingAI 4.0"; o recorte apaga os cantos). O Gabriel gerou no plano **pago**: a marca provavelmente veio do botão de download comum. Baixar de novo com "sem marca d’água" e refazer os quadros.
@@ -398,7 +410,7 @@ Máximo 2 neste site. Gerar no Kling (Image to Video, 5 s, 16:9, padrão) a part
 - [ ] Trocar a OAB provisória `OAB/UF 99999999` pela real (com o estado)
 - [ ] Cidade / endereço / horário / se atende online
 - [ ] Fotos reais dela em alta resolução (abertura e "Quem é"): hoje é print do Instagram, provisório; idealmente 2 fotos diferentes
-- [ ] Cliente aprovar a logo criada (monograma VH)
+- [ ] Cliente aprovar a logo (VH na casa, cobre 3D, gerada por IA)
 - [ ] Formação / especializações para o "Quem é"
 - [x] Imagens recebidas e recortadas (07/12): 3 balanças, raio-x, chave, martelo, contrato, escritura, matrícula, chaves, selo, carimbo, folha, ampulheta
 - [ ] Faltam: `hero-01-casa` (gerar ANEXANDO o casa-raiox, pra ficar alinhada), `hero-05-escudo`, `float-cadeado` + `float-cadeado-aberto`. Ao chegar: recortar, pôr em `assets/ia/` (+ `m/`) e virar `true` em `IMAGENS` no `dados.js`
